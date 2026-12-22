@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="refresh" content="600"><meta name="theme-color" content="#17365f"><title>El abuelo</title>
+<meta http-equiv="refresh" content="300"><meta name="theme-color" content="#17365f"><title>El abuelo</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icono.svg">
 <style>
 @font-face{font-family:Bricolage;src:url(data:font/woff2;base64,/*FUENTE*/) format('woff2');font-weight:400 700}
@@ -65,7 +65,7 @@ document.title=D.nombre;$('nombre').textContent=D.nombre;$('demo').hidden=!D.dem
  $('frase').textContent=f;$('sub').textContent=D.ultimo?`Última señal del reloj ${hace(D.ultimo)}${D.ultimo_pulso?`, con ${D.ultimo_pulso.bpm} pulsaciones por minuto`:''}.`:'Aparecerán cuando el reloj sincronice con el móvil.'}
 const avisos=[...D.avisos];
 if(callado)avisos.unshift('Puede estar sin batería, sin poner o sin sincronizar con el móvil. Una llamada lo aclara.');
-if(D.errores)avisos.push('No se han podido leer todos los datos de Xiaomi. Se reintenta cada hora.');
+if(D.errores)avisos.push('No se han podido leer todos los datos de Xiaomi. Se reintenta cada 15 minutos.');
 if(!D.demo&&ya-D.generado>3*3600)avisos.push(`El panel no se actualiza desde ${hace(D.generado)}. Hay que revisar el servidor.`);
 for(const a of avisos){const c=el('div',null,'aviso');c.append(el('b','⚠'),el('span',a));$('avisos').append(c)}
 const tile=(t,v,u,s)=>{const c=el('div'),n=el('div',v,'v');u&&n.append(el('small',' '+u));c.append(el('h2',t),n,el('p',s,'sub'));$('tiles').append(c)};

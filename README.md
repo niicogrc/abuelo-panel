@@ -31,7 +31,7 @@ La pieza clave es [mifit](https://github.com/Jenwein/mifit), una librería no of
 | ⌚ | 📱 | ☁️ | 🖥️ | 👨‍👩‍👧‍👦 |
 |:---:|:---:|:---:|:---:|:---:|
 | **Reloj** → | **Su móvil** → | **Nube de Xiaomi** → | **Este panel** → | **La familia** |
-| mide todo el día | sincroniza por Bluetooth | guarda los datos | los recoge cada hora | lo ve con una contraseña |
+| mide todo el día | sincroniza por Bluetooth | guarda los datos | los recoge cada 15 minutos | lo ve con una contraseña |
 
 El abuelo no tiene que hacer nada: lleva el reloj puesto y ya está.
 
@@ -111,7 +111,7 @@ Poca cosa, a propósito: Python sin framework, SQLite y una sola página HTML, s
 | Fichero | Qué hace |
 |---|---|
 | `sync.py` | Baja los datos, los guarda, decide los avisos y genera la página |
-| `server.py` | Pide la contraseña, frena los intentos fallidos y sincroniza cada hora |
+| `server.py` | Pide la contraseña, frena los intentos fallidos y sincroniza cada 15 minutos |
 | `panel.html` | El panel entero: estilos, gráficas y todo |
 | `demo.py` | Se inventa un abuelo con tres meses de datos |
 | `desplegar.sh` | Despliegue automático con vuelta atrás |

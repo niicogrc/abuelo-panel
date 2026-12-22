@@ -1,4 +1,4 @@
-"""Sirve el panel tras una contraseña familiar y sincroniza cada hora."""
+"""Sirve el panel tras una contraseña familiar y sincroniza cada 15 minutos."""
 import hashlib
 import hmac
 import html
@@ -15,7 +15,7 @@ import sync
 
 CLAVE = os.environ.get("CLAVE", "")
 INSEGURO = os.environ.get("PERMITIR_HTTP") == "1"  # solo para probar en local
-CADA = 3600
+CADA = 900
 DIAS_SESION = 90
 VENTANA = 3600
 MAX_POR_IP = 10
@@ -140,7 +140,7 @@ def bucle():
     while True:
         try:
             sync.main()
-        except Exception as e:  # el servidor debe seguir vivo y reintentar a la hora siguiente
+        except Exception as e:  # el servidor debe seguir vivo y reintentar en la siguiente vuelta
             print(f"ERROR al sincronizar: {type(e).__name__}: {e}", file=sys.stderr)
         sys.stdout.flush()
         time.sleep(CADA)
