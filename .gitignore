@@ -1,0 +1,6 @@
+.env
+__pycache__/
+OPERACION.md
+.desplegar.lock
+.fallido
+despliegue.log

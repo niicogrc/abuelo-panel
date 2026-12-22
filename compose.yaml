@@ -1,0 +1,32 @@
+services:
+  panel:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Madrid
+    volumes:
+      - datos:/data
+    # Solo accesible desde la propia VPS; a internet sale por el proxy HTTPS.
+    ports:
+      - "127.0.0.1:${PUERTO:-8080}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Solo si la VPS no tiene ya un proxy: docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  datos:
+  caddy:

@@ -1,0 +1,3 @@
+{$DOMINIO} {
+	reverse_proxy panel:8080
+}

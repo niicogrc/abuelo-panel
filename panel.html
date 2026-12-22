@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="600"><meta name="theme-color" content="#17365f"><title>El abuelo</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icono.svg">
+<style>
+@font-face{font-family:Bricolage;src:url(data:font/woff2;base64,/*FUENTE*/) format('woff2');font-weight:400 700}
+:root{color-scheme:light dark;--page:#eef2f6;--card:#fff;--ink:#191919;--ink2:#5c6066;--grid:#e4e7ea;--base:#bcc2c8;--pasos:#00a888;--pulso:#e24d8b;--ox:#6a4ce2;--deep:#0f4a96;--rem:#338ced;--light:#84b9f3;--awake:#bcc2c8;--warn:#fbb315}
+@media(prefers-color-scheme:dark){:root{--page:#0c1117;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--grid:#303030;--base:#4d4d4d;--ox:#9887ef;--deep:#1757ac;--light:#9dc8f7;--awake:#5c5c5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Bricolage,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}
+#cielo{position:relative;color:#fff;overflow:hidden;background:#17365f}
+#cielo .txt{position:relative;z-index:1;max-width:1080px;margin:auto;padding:max(24px,env(safe-area-inset-top)) 20px 0;text-shadow:0 1px 10px #0006}
+#cielo .top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+h1{font-size:clamp(30px,6.2vw,54px);line-height:1.08;font-weight:650;letter-spacing:-.02em;max-width:17em;margin:28px 0 10px;text-wrap:balance}
+#sub{font-size:17px;max-width:38em}#demo{background:#fff;color:#191919;border-radius:6px;padding:1px 8px;text-shadow:none}
+#g24 svg{display:block;width:100%;height:250px;margin:0}#g24 text{fill:#fff;font-size:12.5px;paint-order:stroke;stroke:#0006;stroke-width:2.5px}
+main{max-width:1080px;margin:auto;padding:16px 16px 48px}
+#avisos:not(:empty){display:grid;gap:8px;margin-bottom:16px}.aviso{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:18px;overflow:hidden}
+.tiles>div{padding:18px 20px;box-shadow:1px 1px 0 var(--grid)}.tiles h2{font-size:15px;font-weight:500;color:var(--ink2)}
+.v{font-size:34px;font-weight:650;letter-spacing:-.02em;line-height:1.2;margin:2px 0;white-space:nowrap}.v small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--ink2)}.sub{color:var(--ink2);font-size:14.5px}
+.rango{display:flex;align-items:center;gap:6px;margin:28px 0 12px}.rango h2{font-size:22px;font-weight:650;margin-right:auto}
+button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border-radius:20px;border:0;background:transparent;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:2px solid #338ced;outline-offset:2px}
+.graficas{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--card);border-radius:18px;padding:18px 20px;min-width:0}.card h2{font-size:18px;font-weight:600}
+.card svg{display:block;width:100%;margin-top:12px;overflow:visible}.card svg text{fill:var(--ink2);font-size:12.5px}.vacio{color:var(--ink2);padding:56px 0;text-align:center}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink2);margin-top:8px}.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.hit{fill:transparent;outline:none}.g:hover .m,.g:focus-within .m{opacity:.7}.g:focus-within .hit{stroke:#338ced;stroke-width:2}
+#tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:14px;display:none;z-index:9;box-shadow:0 3px 16px #0005}#tip b{display:block;font-size:16px}
+details{margin-top:12px}summary{cursor:pointer;min-height:24px}.tabla{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:12px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}th{font-weight:500;color:var(--ink2)}th:first-child,td:first-child{text-align:left}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.tiles>div{padding:14px 16px}.v{font-size:29px}.graficas{grid-template-columns:minmax(0,1fr)}.rango{flex-wrap:wrap}.rango h2{width:100%}.card{padding:16px}#g24 svg{height:210px}}
+</style></head><body>
+<header id="cielo"><div class="txt"><div class="top"><span id="nombre"></span><span id="demo" hidden>Datos de ejemplo</span></div><h1 id="frase"></h1><p id="sub"></p></div><div id="g24"></div></header>
+<main><div id="avisos"></div><div class="tiles" id="tiles"></div>
+<div class="rango" role="group" aria-label="Periodo"><h2>Cómo va</h2></div>
+<div class="graficas">
+<section class="card"><h2>Pasos</h2><p class="sub" id="sp"></p><div id="gp"></div></section>
+<section class="card"><h2>Sueño</h2><p class="sub" id="ss"></p><div id="gs"></div></section>
+<section class="card"><h2>Pulso</h2><p class="sub">Del más bajo al más alto de cada día. El punto es la media.</p><div id="gh"></div></section>
+<section class="card"><h2>Oxígeno en sangre</h2><p class="sub">Del más bajo al más alto de cada día. El punto es la media.</p><div id="go"></div></section>
+</div>
+<details class="card"><summary>Ver todos los datos en una tabla</summary><div class="tabla" id="tabla"></div></details>
+<p class="sub" style="margin:20px 4px 0">Datos orientativos de un reloj de pulsera. No son mediciones médicas ni sirven para emergencias.</p>
+</main><div id="tip"></div>
+<script>
+const D=/*DATOS*/null, NS='http://www.w3.org/2000/svg', $=i=>document.getElementById(i), ya=Date.now()/1000;
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const sv=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const num=n=>n==null?'–':n.toLocaleString('es-ES',{useGrouping:'always'}), dur=m=>m==null?'–':`${Math.floor(Math.round(m)/60)}\u00a0h\u00a0${Math.round(m)%60}\u00a0min`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fecha=(s,o)=>new Date(s+'T12:00').toLocaleDateString('es-ES',o), dia=s=>fecha(s,{day:'numeric',month:'short'}), sem=s=>fecha(s,{weekday:'short',day:'numeric'});
+const hora=s=>new Date(s*1000).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const hace=s=>{const m=Math.max(0,Math.round((ya-s)/60));return m<1?'ahora mismo':m<60?`hace ${m} min`:m<2880?`hace ${Math.floor(m/60)} h`:`hace ${Math.floor(m/1440)} días`};
+const mapa=k=>Object.fromEntries(D[k].map(r=>[r.date,r])), atras=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return iso(d)};
+const P=mapa('steps'),H=mapa('heart_rate_daily'),S=mapa('sleep'),O=mapa('spo2_daily'),E=mapa('stress_daily'),hoy=atras(0);
+const mediana=a=>{if(a.length<5)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const previos=f=>[...Array(28)].map((_,i)=>f(atras(i+1))).filter(v=>v!=null);
+const pasosHab=mediana(previos(d=>P[d]?.steps)),suenoHab=mediana(previos(d=>S[d]?.asleep_min)),pulsoHab=mediana(previos(d=>H[d]?.avg_bpm));
+const callado=D.ultimo&&ya-D.ultimo>D.horas_sin_datos*3600;
+document.title=D.nombre;$('nombre').textContent=D.nombre;$('demo').hidden=!D.demo;
+// La frase solo cuenta lo medido: no opina sobre su salud.
+{const p=P[hoy]?.steps,s=S[hoy]?.asleep_min;let f;
+ if(!D.ultimo)f='Todavía no hay datos del reloj';else if(callado)f=`Sin noticias del reloj desde ${hace(D.ultimo)}`;
+ else if(p!=null&&s!=null)f=`Hoy ha dormido ${dur(s)} y lleva ${num(p)} pasos`;else if(p!=null)f=`Hoy lleva ${num(p)} pasos`;else if(s!=null)f=`Hoy ha dormido ${dur(s)}`;else f=`El reloj dio señal ${hace(D.ultimo)}`;
+ $('frase').textContent=f;$('sub').textContent=D.ultimo?`Última señal del reloj ${hace(D.ultimo)}${D.ultimo_pulso?`, con ${D.ultimo_pulso.bpm} pulsaciones por minuto`:''}.`:'Aparecerán cuando el reloj sincronice con el móvil.'}
+const avisos=[...D.avisos];
+if(callado)avisos.unshift('Puede estar sin batería, sin poner o sin sincronizar con el móvil. Una llamada lo aclara.');
+if(D.errores)avisos.push('No se han podido leer todos los datos de Xiaomi. Se reintenta cada hora.');
+if(!D.demo&&ya-D.generado>3*3600)avisos.push(`El panel no se actualiza desde ${hace(D.generado)}. Hay que revisar el servidor.`);
+for(const a of avisos){const c=el('div',null,'aviso');c.append(el('b','⚠'),el('span',a));$('avisos').append(c)}
+const tile=(t,v,u,s)=>{const c=el('div'),n=el('div',v,'v');u&&n.append(el('small',' '+u));c.append(el('h2',t),n,el('p',s,'sub'));$('tiles').append(c)};
+const ult=k=>D[k][D[k].length-1], cuando=r=>r?(r.date===hoy?'Hoy':dia(r.date)):'Sin datos todavía', dist=m=>m<1000?`${m} m`:`${num(Math.round(m/100)/10)} km`;
+{const s=ult('sleep'),h=ult('heart_rate_daily');
+tile('Pasos hoy',num(P[hoy]?.steps),'',pasosHab?`Un día normal: ${num(Math.round(pasosHab))}`:P[hoy]?.distance_m!=null?dist(P[hoy].distance_m):'Sin datos todavía');
+tile(s&&s.date!==hoy?`Sueño, ${dia(s.date)}`:'Sueño',dur(s?.asleep_min),'',suenoHab?`Lo normal: ${dur(suenoHab)}`:cuando(s));
+tile('Pulso medio',num(h?.avg_bpm),'ppm',pulsoHab?`Lo normal: ${Math.round(pulsoHab)}`:cuando(h));
+tile('Oxígeno medio',num(ult('spo2_daily')?.avg_spo2_pct),'%',cuando(ult('spo2_daily')))}
+const tip=$('tip');
+function muestra(x,y,v,l){tip.replaceChildren(el('b',v),el('span',l));tip.style.display='block';tip.style.left=Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-10)+'px'}
+const quita=()=>tip.style.display='none';
+function conTip(n,v,l){n.setAttribute('tabindex',0);n.setAttribute('role','img');n.setAttribute('aria-label',`${l}: ${v}`);n.onpointermove=n.onpointerdown=e=>muestra(e.clientX,e.clientY,v,l);n.onfocus=()=>{const b=n.getBoundingClientRect();muestra(b.x,b.y+20,v,l)};n.onpointerleave=n.onblur=quita}
+/* Cielo: las últimas 24 h, con el color que tenía el cielo a cada hora y el pulso como horizonte. */
+const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5),verano=(1-Math.cos((doy+10)/365*2*Math.PI))/2;
+const amanece=8.6-1.85*verano,anochece=17.9+3.9*verano; // aproximado para Madrid
+const TONOS=[[-2.4,'#13243f'],[-.9,'#3a4a80'],[.2,'#86648f'],[1.8,'#4a78ae'],[3.8,'#2c6bac']];
+const mezcla=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const cielo=h=>{const d=Math.min(h-amanece,anochece-h);if(d<=TONOS[0][0])return TONOS[0][1];for(let i=1;i<TONOS.length;i++)if(d<=TONOS[i][0])return mezcla(TONOS[i-1][1],TONOS[i][1],(d-TONOS[i-1][0])/(TONOS[i][0]-TONOS[i-1][0]));return TONOS[4][1]};
+const hDe=t=>{const d=new Date(t*1000);return d.getHours()+d.getMinutes()/60};
+function pulso24(){const c=$('g24'),p=D.heart_rate,w=c.clientWidth,h=innerWidth<=760?210:250,fin=D.generado,ini=fin-86400,B=h-30,T=52;
+ $('cielo').style.background=`linear-gradient(90deg,${[...Array(49)].map((_,i)=>cielo(hDe(ini+i*1800))).join(',')})`;
+ const s=sv('svg',{viewBox:`0 0 ${w} ${h}`,role:'group','aria-label':'Pulso de las últimas 24 horas'});c.replaceChildren(s);const x=t=>(t-ini)/86400*w;
+ let a=7;for(let i=0;i<a*14;i++){const t=ini+((i*7919)%1000)/1000*86400,q=hDe(t);if(Math.min(q-amanece,anochece-q)<-1.2)sv('circle',{cx:x(t),cy:4+(i*37)%70,r:i%5?0.8:1.4,fill:'#fff',opacity:.6},s)}
+ for(let t=Math.ceil(ini/3600)*3600;t<fin;t+=3600){const q=new Date(t*1000).getHours();if(q%(w<520?6:3)===0&&x(t)>24&&x(t)<w-24)sv('text',{x:x(t),y:h-9,'text-anchor':'middle'},s).textContent=`${q}:00`}
+ if(!p.length){sv('text',{x:w/2,y:h/2,'text-anchor':'middle'},s).textContent='Sin pulso en las últimas 24 horas';return}
+ const b=p.map(q=>q.bpm),lo=Math.min(50,Math.floor(Math.min(...b)/10)*10-10),hi=Math.max(110,Math.ceil(Math.max(...b)/10)*10),y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ for(let v=Math.ceil(lo/25)*25;v<=hi;v+=25){sv('line',{x1:0,x2:w,y1:y(v),y2:y(v),stroke:'#fff',opacity:.22},s);sv('text',{x:12,y:y(v)-5},s).textContent=v+(v+25>hi?' ppm':'')}
+ let tr=[];const pinta=()=>{if(!tr.length)return;const pts=tr.map(q=>`${x(q.epoch_s).toFixed(1)},${y(q.bpm).toFixed(1)}`);if(tr.length>1){sv('path',{d:`M${x(tr[0].epoch_s)},${B}L${pts.join('L')}L${x(tr[tr.length-1].epoch_s)},${B}z`,fill:'#fff',opacity:.2},s);sv('polyline',{points:pts.join(' '),fill:'none',stroke:'#fff','stroke-width':2,'stroke-linejoin':'round'},s)}else sv('circle',{cx:x(tr[0].epoch_s),cy:y(tr[0].bpm),r:4,fill:'#fff'},s)};
+ p.forEach((q,i)=>{if(i&&q.epoch_s-p[i-1].epoch_s>2700){pinta();tr=[]}tr.push(q)});pinta();
+ const l=sv('line',{y1:T-10,y2:B,stroke:'#fff',visibility:'hidden'},s),o=sv('circle',{r:5,fill:'#fff',stroke:'#17365f','stroke-width':2,visibility:'hidden'},s),z=sv('rect',{class:'hit',x:0,y:0,width:w,height:h,tabindex:0,role:'img','aria-label':'Pulso de las últimas 24 horas. Recórrelo con las flechas.'},s);z.style.touchAction='pan-y';let k=p.length-1;
+ const ver=()=>{const q=p[k],r=s.getBoundingClientRect(),X=x(q.epoch_s);l.setAttribute('x1',X);l.setAttribute('x2',X);o.setAttribute('cx',X);o.setAttribute('cy',y(q.bpm));l.setAttribute('visibility','visible');o.setAttribute('visibility','visible');muestra(r.x+X,r.y+y(q.bpm),`${q.bpm} ppm`,hora(q.epoch_s))};
+ z.onpointermove=z.onpointerdown=e=>{const X=e.clientX-s.getBoundingClientRect().x;k=p.reduce((m,q,i)=>Math.abs(x(q.epoch_s)-X)<Math.abs(x(p[m].epoch_s)-X)?i:m,0);ver()};z.onfocus=ver;z.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();k=Math.max(0,Math.min(p.length-1,k+d));ver()}};
+ z.onpointerleave=z.onblur=()=>{l.setAttribute('visibility','hidden');o.setAttribute('visibility','hidden');quita()}}
+const vacio=c=>c.replaceChildren(el('p','Sin datos en este periodo','vacio'));
+function lienzo(c,h){const w=Math.max(260,c.clientWidth),s=sv('svg',{viewBox:`0 0 ${w} ${h}`});c.replaceChildren(s);return{s,w}}
+const escala=m=>{const b=10**Math.floor(Math.log10(m/4||1));return[1,2,2.5,5,10].map(k=>k*b).find(k=>k*4>=m)||b*10};
+/* v = [desde, hasta, media?]; sin media es una barra desde cero */
+function dias(id,n,color,rango,fmt,{paso=1,tope,hab}={}){const c=$(id),ds=[...Array(n)].map((_,i)=>atras(n-1-i)),vs=ds.map(rango),hay=vs.filter(Boolean);if(!hay.length)return vacio(c);
+ let lo=0,hi;if(tope){lo=Math.floor((Math.min(...hay.map(v=>v[0]))-1)/paso)*paso;hi=Math.min(tope,Math.ceil((Math.max(...hay.map(v=>v[1]))+1)/paso)*paso)}else{const m=Math.max(...hay.map(v=>v[1]),hab||0);paso=Math.max(paso,escala(m));hi=Math.ceil(m/paso)*paso||paso}
+ const{s,w}=lienzo(c,220),L=46,B=190,T=10,y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ for(let v=lo;v<=hi+1e-9;v+=paso){sv('line',{x1:L,x2:w,y1:y(v),y2:y(v),stroke:v===lo?'var(--base)':'var(--grid)'},s);sv('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},s).textContent=num(v)}
+ const a=(w-L)/n,bw=Math.min(28,Math.max(2,a-2)),cada=n===7?1:Math.ceil(n/5);
+ ds.forEach((d,i)=>{const x=L+a*i+a/2,v=vs[i];if((n-1-i)%cada===0)sv('text',{x:Math.min(x,w-20),y:211,'text-anchor':'middle'},s).textContent=n===7?sem(d):dia(d);if(!v)return;
+  const g=sv('g',{class:'g'},s),y1=y(v[1]);
+  if(v[2]==null){const hh=Math.max(v[1]?2:0,B-y1),r=Math.min(4,bw/2,hh);sv('path',{class:'m',fill:color,d:`M${x-bw/2},${B}v${-(hh-r)}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}v${hh-r}z`},g)}
+  else{const b2=Math.min(10,bw);sv('rect',{class:'m',x:x-b2/2,y:y1-1,width:b2,height:y(v[0])-y1+2,rx:b2/2,fill:color,opacity:.4},g);sv('circle',{cx:x,cy:y(v[2]),r:Math.min(5,bw/2+1),fill:color,stroke:'var(--card)','stroke-width':n>40?0:2},g)}
+  conTip(sv('rect',{class:'hit',x:x-a/2,y:T,width:a,height:B-T},g),fmt(v),dia(d))});
+ if(hab)sv('line',{x1:L,x2:w,y1:y(hab),y2:y(hab),stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'2 5','stroke-linecap':'round','pointer-events':'none'},s)}
+const FASES=[['deep','Profundo'],['rem','REM'],['light','Ligero'],['awake','Despierto']];
+/* Una fila por día, de las 20:00 a las 20:00, para que la siesta también salga. */
+function noches(){const c=$('gs'),ds=[...Array(7)].map((_,i)=>atras(6-i));if(!ds.some(d=>S[d]?.sessions?.length))return vacio(c);
+ const fh=25,{s,w}=lienzo(c,7*fh+26),L=58;ds.forEach((d,i)=>{const y=i*fh,m=new Date(d+'T00:00'),ini=m.getTime()/1000-4*3600,x=t=>L+Math.max(0,Math.min(1,(t-ini)/86400))*(w-L);
+  sv('text',{x:0,y:y+16},s).textContent=sem(d);sv('line',{x1:L,x2:w,y1:y+12,y2:y+12,stroke:'var(--grid)'},s);const r=S[d];if(!r)return;
+  for(const q of r.sessions||[]){const g=sv('g',{class:'g'},s),e=q.stages?.length?q.stages:[{start_epoch_s:q.start_epoch_s,end_epoch_s:q.end_epoch_s,stage:'light'}];
+   for(const f of e){const X=x(f.start_epoch_s);sv('rect',{class:'m',x:X,y:y+4,width:Math.max(.5,x(f.end_epoch_s)-X),height:16,fill:`var(--${['deep','rem','light'].includes(f.stage)?f.stage:'awake'})`},g)}
+   const X=x(q.start_epoch_s);conTip(sv('rect',{class:'hit',x:X,y,width:Math.max(24,x(q.end_epoch_s)-X),height:fh},g),dur(q.asleep_min),`${dia(d)}, de ${hora(q.start_epoch_s)} a ${hora(q.end_epoch_s)}`)}});
+ for(let i=0;i<=4;i++)sv('text',{x:L+(w-L)*i/4,y:7*fh+18,'text-anchor':i===4?'end':i?'middle':'start'},s).textContent=`${(20+i*6)%24}:00`;
+ const l=el('div',null,'ley');for(const[k,t]of FASES){const q=el('span'),b=el('i');b.style.background=`var(--${k})`;q.append(b,t);l.append(q)}c.append(l)}
+let n0=7;try{n0=[7,30,90].find(n=>n===+localStorage.getItem('dias'))||7}catch{n0=7}
+function pintar(){const n=n0;for(const b of document.querySelectorAll('.rango button'))b.setAttribute('aria-pressed',+b.dataset.n===n);
+ $('sp').textContent=pasosHab?`La línea de puntos es un día normal: ${num(Math.round(pasosHab))}.`:'Pasos de cada día.';$('ss').textContent=n===7?'A qué hora duerme y cómo.':'Horas dormidas cada día.';
+ dias('gp',n,'var(--pasos)',d=>P[d]?.steps!=null&&[0,P[d].steps],v=>`${num(v[1])} pasos`,{hab:pasosHab});
+ dias('gh',n,'var(--pulso)',d=>H[d]?.avg_bpm!=null&&H[d].min_bpm!=null&&H[d].max_bpm!=null&&[H[d].min_bpm,H[d].max_bpm,H[d].avg_bpm],v=>`${v[0]}–${v[1]} ppm, media ${v[2]}`,{paso:20,tope:240});
+ n===7?noches():dias('gs',n,'var(--rem)',d=>S[d]?.asleep_min!=null&&[0,S[d].asleep_min/60],v=>dur(v[1]*60),{paso:2});
+ dias('go',n,'var(--ox)',d=>O[d]?.avg_spo2_pct!=null&&O[d].min_spo2_pct!=null&&O[d].max_spo2_pct!=null&&[O[d].min_spo2_pct,O[d].max_spo2_pct,O[d].avg_spo2_pct],v=>`${v[0]}–${v[1]} %, media ${v[2]} %`,{paso:5,tope:100});
+ const t=el('table'),f=(c,k)=>{const r=el('tr');c.forEach(x=>r.append(el(k,x)));t.append(r)};f(['Día','Pasos','Pulso medio','Mín. y máx.','Sueño','Oxígeno','Estrés'],'th');
+ for(let i=0;i<n;i++){const d=atras(i);if(P[d]||H[d]||S[d]||O[d]||E[d])f([dia(d),num(P[d]?.steps),num(H[d]?.avg_bpm),H[d]?`${num(H[d].min_bpm)}–${num(H[d].max_bpm)}`:'–',dur(S[d]?.asleep_min),num(O[d]?.avg_spo2_pct),num(E[d]?.avg_stress_level)],'td')}$('tabla').replaceChildren(t)}
+for(const n of[7,30,90]){const b=el('button',`${n} días`);b.dataset.n=n;b.onclick=()=>{n0=n;try{localStorage.setItem('dias',n)}catch{/* sin almacenamiento: no se recuerda */}pintar()};document.querySelector('.rango').append(b)}
+const todo=()=>{pulso24();pintar()};todo();let ancho=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ancho){ancho=innerWidth;todo()}});
+</script></body></html>
