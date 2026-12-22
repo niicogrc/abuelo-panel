@@ -14,9 +14,9 @@ Le configuré un Redmi Watch 6 Lite. Mide pasos, pulso, sueño y oxígeno en san
 
 Lo que queríamos era muy simple: abrir algo por la mañana y saber si ha dormido bien, si ha salido a andar y si el reloj sigue dando señal.
 
-## Lo que probamos antes
+## Las opciones que miramos
 
-| Idea | Qué pasó |
+| Idea | Veredicto |
 |---|---|
 | Compartir desde Mi Fitness | Existe una función para familiares, pero en su app no aparece |
 | Conectarse al reloj por Bluetooth | Habría que tener un aparato siempre cerca de él, y la conexión va cifrada |
@@ -28,14 +28,10 @@ La pieza clave es [mifit](https://github.com/Jenwein/mifit), una librería no of
 
 ## Cómo funciona
 
-```mermaid
-flowchart LR
-    R[⌚ Reloj] -->|Bluetooth| M[📱 Su móvil]
-    M --> X[☁️ Nube de Xiaomi]
-    X -->|cada hora| P[🖥️ Este panel]
-    P -->|web con contraseña| F[👨‍👩‍👧‍👦 La familia]
-    P -.->|avisos, opcional| T[💬 Telegram]
-```
+| ⌚ | 📱 | ☁️ | 🖥️ | 👨‍👩‍👧‍👦 |
+|:---:|:---:|:---:|:---:|:---:|
+| **Reloj** → | **Su móvil** → | **Nube de Xiaomi** → | **Este panel** → | **La familia** |
+| mide todo el día | sincroniza por Bluetooth | guarda los datos | los recoge cada hora | lo ve con una contraseña |
 
 El abuelo no tiene que hacer nada: lleva el reloj puesto y ya está.
 
