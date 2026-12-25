@@ -12,7 +12,8 @@ h1,h2,p{margin:0}
 #cielo .txt{position:relative;z-index:1;max-width:1080px;margin:auto;padding:max(24px,env(safe-area-inset-top)) 20px 0;text-shadow:0 1px 10px #0006}
 #cielo .top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 h1{font-size:clamp(30px,6.2vw,54px);line-height:1.08;font-weight:650;letter-spacing:-.02em;max-width:17em;margin:28px 0 10px;text-wrap:balance}
-#sub{font-size:17px;max-width:38em}#demo{background:#fff;color:#191919;border-radius:6px;padding:1px 8px;text-shadow:none}
+#sub{font-size:17px;max-width:38em}#act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:15px}#act[hidden]{display:none}#act button{background:#fff;color:#17365f;font-weight:600}#act button:disabled{opacity:.75;cursor:default}
+#demo{background:#fff;color:#191919;border-radius:6px;padding:1px 8px;text-shadow:none}
 #g24 svg{display:block;width:100%;height:250px;margin:0}#g24 text{fill:#fff;font-size:12.5px;paint-order:stroke;stroke:#0006;stroke-width:2.5px}
 main{max-width:1080px;margin:auto;padding:16px 16px 48px}
 #avisos:not(:empty){display:grid;gap:8px;margin-bottom:16px}.aviso{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid var(--warn)}
@@ -30,7 +31,7 @@ button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border-radiu
 details{margin-top:12px}summary{cursor:pointer;min-height:24px}.tabla{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:12px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}th{font-weight:500;color:var(--ink2)}th:first-child,td:first-child{text-align:left}
 @media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.tiles>div{padding:14px 16px}.v{font-size:29px}.graficas{grid-template-columns:minmax(0,1fr)}.rango{flex-wrap:wrap}.rango h2{width:100%}.card{padding:16px}#g24 svg{height:210px}}
 </style></head><body>
-<header id="cielo"><div class="txt"><div class="top"><span id="nombre"></span><span id="demo" hidden>Datos de ejemplo</span></div><h1 id="frase"></h1><p id="sub"></p></div><div id="g24"></div></header>
+<header id="cielo"><div class="txt"><div class="top"><span id="nombre"></span><span id="demo" hidden>Datos de ejemplo</span></div><h1 id="frase"></h1><p id="sub"></p><div id="act" hidden><button id="ya">Actualizar ahora</button><span id="yaTxt" role="status"></span></div></div><div id="g24"></div></header>
 <main><div id="avisos"></div><div class="tiles" id="tiles"></div>
 <div class="rango" role="group" aria-label="Periodo"><h2>Cómo va</h2></div>
 <div class="graficas">
@@ -63,6 +64,12 @@ document.title=D.nombre;$('nombre').textContent=D.nombre;$('demo').hidden=!D.dem
  if(!D.ultimo)f='Todavía no hay datos del reloj';else if(callado)f=`Sin noticias del reloj desde ${hace(D.ultimo)}`;
  else if(p!=null&&s!=null)f=`Hoy ha dormido ${dur(s)} y lleva ${num(p)} pasos`;else if(p!=null)f=`Hoy lleva ${num(p)} pasos`;else if(s!=null)f=`Hoy ha dormido ${dur(s)}`;else f=`El reloj dio señal ${hace(D.ultimo)}`;
  $('frase').textContent=f;$('sub').textContent=D.ultimo?`Última señal del reloj ${hace(D.ultimo)}${D.ultimo_pulso?`, con ${D.ultimo_pulso.bpm} pulsaciones por minuto`:''}.`:'Aparecerán cuando el reloj sincronice con el móvil.'}
+/* Pide al servidor que mire ya en la nube de Xiaomi y recarga al terminar. */
+if(!D.demo){const b=$('ya'),t=$('yaTxt');$('act').hidden=false;t.textContent=`Nube consultada ${hace(D.generado)}`;
+ const pide=async method=>{const r=await fetch('sincronizar',{method,cache:'no-store'});if(r.status===401)return false;if(!r.ok)throw 0;return(await r.json()).en_marcha};
+ b.onclick=async()=>{b.disabled=true;t.textContent='Buscando datos nuevos…';
+  try{let sigue=await pide('POST'),fallos=0;while(sigue){await new Promise(r=>setTimeout(r,2000));try{sigue=await pide('GET');fallos=0}catch(e){if(++fallos>4)throw e}}location.reload()}
+  catch{b.disabled=false;t.textContent='No se ha podido actualizar. Prueba otra vez.'}}}
 const avisos=[...D.avisos];
 if(callado)avisos.unshift('Puede estar sin batería, sin poner o sin sincronizar con el móvil. Una llamada lo aclara.');
 if(D.errores)avisos.push('No se han podido leer todos los datos de Xiaomi. Se reintenta cada 15 minutos.');

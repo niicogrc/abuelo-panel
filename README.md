@@ -43,6 +43,7 @@ El abuelo no tiene que hacer nada: lleva el reloj puesto y ya está.
 - **Su día en el cielo.** La cabecera es el pulso de las últimas 24 horas, sobre un cielo que se hace de noche y amanece a su hora.
 - **Comparado con él mismo.** Un día normal es *su* día normal, no los 10.000 pasos de nadie.
 - **El sueño, con siestas.** A qué hora se acuesta, a qué hora se levanta y si ha caído una cabezada por la tarde.
+- **Un botón de «Actualizar ahora».** Mira en la nube al momento, sin esperar a los 15 minutos. Antes, el reloj tiene que haber sincronizado con su móvil.
 - **Avisos con sentido.** Si pasan 24 horas sin datos, o si lleva tres días andando menos de la mitad de lo habitual.
 
 Lo que **no** hace es opinar sobre su salud. Enseña lo que mide un reloj de pulsera: no es un aparato médico ni sirve para emergencias. Ante la duda, se le llama.
@@ -111,7 +112,7 @@ Poca cosa, a propósito: Python sin framework, SQLite y una sola página HTML, s
 | Fichero | Qué hace |
 |---|---|
 | `sync.py` | Baja los datos, los guarda, decide los avisos y genera la página |
-| `server.py` | Pide la contraseña, frena los intentos fallidos y sincroniza cada 15 minutos |
+| `server.py` | Pide la contraseña, frena los intentos fallidos y sincroniza cada 15 minutos o al pulsar el botón |
 | `panel.html` | El panel entero: estilos, gráficas y todo |
 | `demo.py` | Se inventa un abuelo con tres meses de datos |
 | `desplegar.sh` | Despliegue automático con vuelta atrás |

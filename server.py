@@ -1,4 +1,4 @@
-"""Sirve el panel tras una contraseña familiar y sincroniza cada 15 minutos."""
+"""Sirve el panel tras una contraseña familiar y sincroniza cada 15 minutos, o cuando alguien lo pide."""
 import hashlib
 import hmac
 import html
@@ -16,11 +16,12 @@ import sync
 CLAVE = os.environ.get("CLAVE", "")
 INSEGURO = os.environ.get("PERMITIR_HTTP") == "1"  # solo para probar en local
 CADA = 900
+DESCANSO = 60  # entre sincronizaciones a mano, para no abusar de Xiaomi
 DIAS_SESION = 90
 VENTANA = 3600
 MAX_POR_IP = 10
 MAX_TOTAL = 60  # frena también los ataques repartidos entre muchas IP
-CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 ICONO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1f4f8f"/><circle cx="360" cy="150" r="54" fill="#ffd27a"/><path d="M0 350h130l40-110 62 200 56-150 34 60h190v162H0z" fill="#fff"/></svg>"""
 ENTRADA = """<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar</title>
 <style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#17365f,#3f7fbd 70%,#e9a66b);font:17px system-ui,sans-serif;color:#191919}
@@ -46,6 +47,30 @@ class Freno:
             return correcta
 
 
+class Turno:
+    """Decide cuándo toca sincronizar: cada CADA segundos o antes si alguien lo pide."""
+
+    def __init__(self):
+        self.en_marcha, self.fin = False, 0.0
+        self.cerrojo, self.pedido = threading.Lock(), threading.Event()
+
+    def pedir(self, ahora):
+        """Pide sincronizar ya. No hace nada si está en marcha o acaba de terminar."""
+        with self.cerrojo:
+            if not self.en_marcha and ahora - self.fin >= DESCANSO:
+                self.en_marcha = True
+                self.pedido.set()
+
+    def empezar(self):
+        with self.cerrojo:
+            self.pedido.clear()
+            self.en_marcha = True
+
+    def terminar(self, ahora):
+        with self.cerrojo:
+            self.en_marcha, self.fin = False, ahora
+
+
 def secreto():
     ruta = sync.CASA / "secreto"
     if not ruta.exists():
@@ -68,6 +93,7 @@ def valida(valor, llave, ahora):
 class Panel(BaseHTTPRequestHandler):
     llave = b""
     freno = Freno()
+    turno = Turno()
     timeout = 20
     server_version = "panel"
     sys_version = ""
@@ -93,6 +119,11 @@ class Panel(BaseHTTPRequestHandler):
             return False
         return bool(galleta) and valida(galleta.value, self.llave, time.time())
 
+    def estado(self):
+        if not self.dentro():
+            return self.responder(401, b"{}", "application/json")
+        self.responder(200, sync.json.dumps({"en_marcha": self.turno.en_marcha}).encode(), "application/json")
+
     def do_GET(self):
         if self.path == "/salud":
             return self.responder(200, b"ok", "text/plain")
@@ -102,6 +133,8 @@ class Panel(BaseHTTPRequestHandler):
             m = sync.json.dumps({"name": sync.NOMBRE, "short_name": sync.NOMBRE, "start_url": "/", "display": "standalone", "background_color": "#17365f",
                                  "theme_color": "#17365f", "icons": [{"src": "/icono.svg", "sizes": "any", "type": "image/svg+xml"}]})
             return self.responder(200, m.encode(), "application/manifest+json")
+        if self.path == "/sincronizar":
+            return self.estado()
         if self.path != "/":
             return self.responder(404, b"No existe", "text/plain")
         if not self.dentro():
@@ -115,6 +148,11 @@ class Panel(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.close_connection = True
+        if self.path == "/sincronizar":
+            # La cookie es SameSite=Lax: otra web no puede mandar este POST con la sesión puesta.
+            if self.dentro():
+                self.turno.pedir(time.time())
+            return self.estado()
         largo = self.headers.get("Content-Length", "")
         if self.path != "/entrar" or not largo.isdigit() or int(largo) > 2000:
             return self.responder(400, b"Petici\xc3\xb3n no v\xc3\xa1lida", "text/plain; charset=utf-8")
@@ -136,14 +174,16 @@ class Panel(BaseHTTPRequestHandler):
             super().log_message(formato, *args)
 
 
-def bucle():
+def bucle(turno):
     while True:
+        turno.empezar()
         try:
             sync.main()
         except Exception as e:  # el servidor debe seguir vivo y reintentar en la siguiente vuelta
             print(f"ERROR al sincronizar: {type(e).__name__}: {e}", file=sys.stderr)
+        turno.terminar(time.time())
         sys.stdout.flush()
-        time.sleep(CADA)
+        turno.pedido.wait(CADA)
 
 
 def main():
@@ -152,7 +192,7 @@ def main():
     os.umask(0o077)
     sync.CASA.mkdir(mode=0o700, exist_ok=True)
     Panel.llave = secreto()
-    threading.Thread(target=bucle, daemon=True).start()
+    threading.Thread(target=bucle, args=(Panel.turno,), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", 8080), Panel).serve_forever()
 
 
