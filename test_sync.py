@@ -42,6 +42,15 @@ class Avisos(unittest.TestCase):
         self.ronda(2000, ["x"]); self.assertEqual(self.env, [])
         self.ronda(2000 + 3 * 3600, ["x"]); self.assertEqual(len(self.env), 1)
 
+class ActualizarAhora(unittest.TestCase):
+    def test_turno(self):
+        import server
+        t = server.Turno()
+        t.pedir(1000); self.assertTrue(t.en_marcha and t.pedido.is_set())
+        t.empezar(); t.pedir(1001); self.assertFalse(t.pedido.is_set())
+        t.terminar(1010); t.pedir(1020); self.assertFalse(t.en_marcha or t.pedido.is_set())
+        t.pedir(1010 + server.DESCANSO); self.assertTrue(t.pedido.is_set())
+
 class Sesion(unittest.TestCase):
     def test_freno(self):
         import server
